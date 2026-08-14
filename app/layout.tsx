@@ -18,6 +18,9 @@ const jetBrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Honey Pajji Da Bluetooth Era",
   description: "2011–2016. The desi MP3-swap, Bluetooth-share era, revisited.",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export const viewport: Viewport = {
