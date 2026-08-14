@@ -73,8 +73,8 @@ export default function YouTubePlayer({
 
       const safeOrigin =
         typeof window !== "undefined" &&
-        window.location?.origin &&
-        window.location.origin.startsWith("http")
+          window.location?.origin &&
+          window.location.origin.startsWith("http")
           ? window.location.origin
           : undefined;
 

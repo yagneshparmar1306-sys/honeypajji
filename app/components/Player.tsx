@@ -141,7 +141,7 @@ export default function Player() {
 
         const end =
           Number.isFinite(track.endSeconds) &&
-          track.endSeconds > start
+            track.endSeconds > start
             ? track.endSeconds
             : player.getDuration();
 
@@ -292,23 +292,14 @@ export default function Player() {
         2: "Invalid YouTube video ID.",
         5: "YouTube HTML5 player error.",
         100: "Video not found or removed.",
-        101: "Playback restricted by video owner.",
-        150: "Playback restricted by video owner.",
+        101: "This video cannot be embedded.",
+        150: "This video cannot be embedded.",
       };
 
-      const msg =
+      setError(
         messages[errorCode] ??
-        `YouTube playback error (${errorCode}).`;
-      setError(`${msg} Skipping to next track...`);
-
-      // Auto-skip unplayable tracks
-      setTimeout(() => {
-        setAutoplayNext(true);
-        autoplayNextRef.current = true;
-        setCurrentIndex((index) =>
-          index >= tracks.length - 1 ? 0 : index + 1
-        );
-      }, 2200);
+        `YouTube playback error (${errorCode}).`
+      );
     },
     [stopProgressTimer]
   );
@@ -331,7 +322,7 @@ export default function Player() {
     const player = playerRef.current;
 
     if (!player) {
-      setError("Connecting to player...");
+      setError("YouTube player is not ready.");
       return;
     }
 
@@ -341,7 +332,6 @@ export default function Player() {
         return;
       }
 
-      setError("");
       const track = tracks[currentIndexRef.current];
 
       if (!track) return;
@@ -361,7 +351,7 @@ export default function Player() {
 
       player.playVideo();
     } catch {
-      setError("Unable to start playback. Tap to try again.");
+      setError("Unable to start playback.");
     }
   };
 
@@ -516,11 +506,10 @@ export default function Player() {
       <div className="absolute bottom-6 left-1/2 z-30 w-[calc(100%-2rem)] max-w-[680px] -translate-x-1/2">
         <div className="relative flex items-center gap-3 rounded-2xl border border-white/15 bg-black/50 px-3 py-3 shadow-2xl backdrop-blur-xl sm:gap-4 sm:rounded-full sm:px-5">
           <div
-            className={`relative hidden h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-black shadow-lg sm:flex ${
-              playing
-                ? "animate-[spin_4s_linear_infinite]"
-                : ""
-            }`}
+            className={`relative hidden h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-black shadow-lg sm:flex ${playing
+              ? "animate-[spin_4s_linear_infinite]"
+              : ""
+              }`}
           >
             <div className="absolute inset-1 rounded-full border border-white/10" />
 
@@ -620,11 +609,10 @@ export default function Player() {
                   type="button"
                   key={track.id}
                   onClick={() => selectTrack(index)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-                    index === currentIndex
-                      ? "bg-cyan-400/10 text-cyan-300"
-                      : "text-white/65 hover:bg-white/5 hover:text-white"
-                  }`}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${index === currentIndex
+                    ? "bg-cyan-400/10 text-cyan-300"
+                    : "text-white/65 hover:bg-white/5 hover:text-white"
+                    }`}
                 >
                   <span className="w-6 text-[9px] text-white/25">
                     {String(index + 1).padStart(2, "0")}
