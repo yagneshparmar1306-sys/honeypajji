@@ -25,6 +25,12 @@ export default function YouTubePlayer({
   const mountedRef = useRef(false);
   const isReadyRef = useRef(false);
 
+  /*
+   * Tracks the `videoId@startSeconds` currently loaded/cued into the
+   * player so the update effect can skip redundant (re)loads.
+   */
+  const loadedKeyRef = useRef<string | null>(null);
+
   const callbacksRef = useRef({
     onReady,
     onStateChange,
@@ -104,6 +110,8 @@ export default function YouTubePlayer({
               callbacksRef.current.onReady(event.target);
 
               try {
+                loadedKeyRef.current = `${videoIdRef.current}@${startSecondsRef.current}`;
+
                 if (autoplayRef.current) {
                   event.target.loadVideoById({
                     videoId: videoIdRef.current,
@@ -198,14 +206,25 @@ export default function YouTubePlayer({
   }, []);
 
   /*
-   * Handle dynamic song and time changes
+   * Handle dynamic song and time changes.
+   *
+   * IMPORTANT: `autoplay` is intentionally NOT in the dependency array.
+   * The parent flips `autoplay` back to false right after a track starts
+   * playing. If that toggle re-ran this effect, it would call
+   * cueVideoById() on the currently playing track and stop it. We only
+   * want to (re)load/cue when the actual video or start time changes, and
+   * we read the latest autoplay intent from a ref at that moment.
    */
   useEffect(() => {
     const player = playerRef.current;
     if (!player || !isReadyRef.current || !videoId) return;
 
+    const loadKey = `${videoId}@${startSeconds}`;
+    if (loadedKeyRef.current === loadKey) return;
+    loadedKeyRef.current = loadKey;
+
     try {
-      if (autoplay) {
+      if (autoplayRef.current) {
         player.loadVideoById({
           videoId,
           startSeconds,
@@ -219,7 +238,7 @@ export default function YouTubePlayer({
     } catch {
       // Ignored if player is transitioning
     }
-  }, [videoId, startSeconds, autoplay]);
+  }, [videoId, startSeconds]);
 
   return (
     <div
